@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de Desistência · Web Solution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@160..700&family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --roxo:#5600FF; --ciano:#00FFFF; --rosa:#FF6AFF; --verde:#8FFF00;
+    --preto:#121212; --branco:#FFFFFF; --cinza:#D9D9D9;
+    --glass:rgba(255,255,255,0.035); --glass-bd:rgba(255,255,255,0.10);
+    --display:"Readex Pro","Segoe UI",sans-serif;
+    --texto:"Outfit",system-ui,sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body {
+    font-family:var(--texto); color:var(--branco); min-height:100vh; line-height:1.5;
+    background:
+      radial-gradient(110% 80% at 80% 0%, rgba(86,0,255,0.20) 0%, transparent 55%),
+      radial-gradient(120% 90% at 10% 100%, rgba(0,255,255,0.12) 0%, transparent 60%),
+      linear-gradient(180deg,#0a0a0e 0%,#07070a 100%);
+    background-attachment:fixed;
+  }
+  /* textura granulada sutil */
+  body::before {
+    content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:0.04;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap { position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:48px 24px 80px; }
+
+  /* ── Header ── */
+  header { margin-bottom:40px; }
+  .wordmark { font-family:var(--display); font-weight:700; font-size:26px; letter-spacing:-0.5px; }
+  .wordmark .dot { color:var(--roxo); }
+  .slogan { font-size:11px; letter-spacing:2.4px; text-transform:uppercase; color:var(--cinza); font-weight:300; margin-top:4px; }
+  h1 {
+    font-family:var(--display); font-weight:700; line-height:1.05; margin-top:32px;
+    font-size:clamp(34px,6vw,60px); letter-spacing:-0.03em;
+  }
+  h1 .grad {
+    background:linear-gradient(90deg,var(--roxo) 0%,var(--ciano) 60%,var(--rosa) 100%);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .lead { color:rgba(255,255,255,0.70); font-weight:300; max-width:60ch; margin-top:18px; font-size:clamp(15px,1.5vw,18px); }
+
+  /* ── Painel de entrada ── */
+  .painel {
+    margin-top:40px; background:var(--glass); border:1px solid var(--glass-bd); border-radius:24px;
+    padding:28px; backdrop-filter:blur(28px) saturate(1.4); -webkit-backdrop-filter:blur(28px) saturate(1.4);
+  }
+  .grid-inputs { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:22px; }
+  .campo label { display:block; font-size:11px; text-transform:uppercase; letter-spacing:1.6px; color:rgba(255,255,255,0.50); font-weight:500; margin-bottom:8px; }
+  .campo input {
+    width:100%; background:rgba(255,255,255,0.04); border:1px solid var(--glass-bd); border-radius:12px;
+    color:var(--branco); font-family:var(--texto); font-size:17px; font-weight:500; padding:12px 14px; outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .campo input:focus { border-color:var(--roxo); box-shadow:0 0 0 3px rgba(86,0,255,0.25); }
+  .campo .hint { font-size:11px; color:rgba(255,255,255,0.35); margin-top:6px; }
+
+  /* Toggle de regime */
+  .regime { display:flex; gap:0; background:rgba(255,255,255,0.04); border:1px solid var(--glass-bd); border-radius:12px; padding:4px; }
+  .regime button {
+    flex:1; background:transparent; border:none; color:rgba(255,255,255,0.55); font-family:var(--texto);
+    font-size:14px; font-weight:600; padding:10px 8px; border-radius:9px; cursor:pointer; transition:all .25s;
+  }
+  .regime button.ativo { color:var(--branco); box-shadow:0 0 22px rgba(86,0,255,0.45); }
+  .regime button[data-r="B2C"].ativo { background:linear-gradient(135deg,var(--roxo),#7b3bff); }
+  .regime button[data-r="B2B"].ativo { background:linear-gradient(135deg,var(--ciano),#00b3c4); color:var(--preto); box-shadow:0 0 22px rgba(0,255,255,0.40); }
+
+  /* ── Cards de resumo ── */
+  .resumo { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:16px; margin-top:28px; }
+  .card-r { background:rgba(255,255,255,0.04); border:1px solid var(--glass-bd); border-radius:16px; padding:18px; }
+  .card-r .rot { font-size:10.5px; text-transform:uppercase; letter-spacing:1.4px; color:rgba(255,255,255,0.45); font-weight:500; }
+  .card-r .val { font-family:var(--display); font-weight:600; font-size:24px; margin-top:6px; letter-spacing:-0.5px; }
+  .card-r .val.roxo { color:var(--roxo); } .card-r .val.ciano { color:var(--ciano); } .card-r .val.verde { color:var(--verde); }
+
+  /* ── Tabela ── */
+  .tabela-wrap { margin-top:30px; background:var(--glass); border:1px solid var(--glass-bd); border-radius:20px; overflow:hidden; }
+  .tabela-head { padding:18px 22px; border-bottom:1px solid var(--glass-bd); display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .tabela-head h2 { font-family:var(--display); font-weight:600; font-size:18px; }
+  .badge { font-size:11px; font-weight:600; padding:4px 11px; border-radius:20px; letter-spacing:0.5px; }
+  .badge.b2c { background:rgba(86,0,255,0.18); color:#b99bff; border:1px solid rgba(86,0,255,0.35); }
+  .badge.b2b { background:rgba(0,255,255,0.14); color:#7fffff; border:1px solid rgba(0,255,255,0.30); }
+  .scroll { overflow-x:auto; max-height:560px; overflow-y:auto; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  thead th {
+    position:sticky; top:0; background:#15151c; color:rgba(255,255,255,0.55); font-weight:500; text-align:right;
+    font-size:11px; text-transform:uppercase; letter-spacing:0.8px; padding:12px 16px; white-space:nowrap; z-index:2;
+  }
+  thead th:first-child { text-align:left; }
+  tbody td { padding:11px 16px; text-align:right; border-top:1px solid rgba(255,255,255,0.05); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  tbody td:first-child { text-align:left; font-weight:600; color:rgba(255,255,255,0.85); }
+  tbody tr:hover { background:rgba(255,255,255,0.03); }
+  tr.window td { background:rgba(86,0,255,0.07); }
+  tr.equilibrio td { background:rgba(143,255,0,0.10); border-top:1px solid rgba(143,255,0,0.30); border-bottom:1px solid rgba(143,255,0,0.30); }
+  tr.entrega td { background:rgba(255,255,255,0.04); font-weight:600; }
+  .res-devolve { color:#ffb27a; }
+  .res-deve { color:var(--verde); font-weight:600; }
+  .res-zero { color:var(--ciano); font-weight:600; }
+  .legenda { display:flex; gap:18px; flex-wrap:wrap; padding:14px 22px; font-size:12px; color:rgba(255,255,255,0.55); border-top:1px solid var(--glass-bd); }
+  .legenda span { display:inline-flex; align-items:center; gap:7px; }
+  .legenda i { width:11px; height:11px; border-radius:3px; display:inline-block; }
+
+  footer { margin-top:46px; text-align:center; font-size:12px; color:rgba(255,255,255,0.40); }
+  footer .gf { color:var(--roxo); font-weight:500; }
+
+  @media (max-width:560px){
+    .wrap { padding:32px 16px 60px; }
+    thead th, tbody td { padding:9px 11px; font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="wordmark">web solution<span class="dot">.</span></div>
+    <div class="slogan">Conquiste a web, conquiste o mundo.</div>
+    <h1>Calculadora de <span class="grad">desistência</span>.</h1>
+    <p class="lead">Simule, dia a dia, quanto fica para a Web Solution se o cliente desistir do projeto — conforme o regime jurídico e o valor contratado. Premissa de execução linear sobre o prazo informado.</p>
+  </header>
+
+  <!-- Entradas -->
+  <section class="painel">
+    <div class="grid-inputs">
+      <div class="campo">
+        <label for="valor">Valor do projeto (R$)</label>
+        <input id="valor" type="number" min="0" step="100" value="10000" inputmode="decimal">
+      </div>
+      <div class="campo">
+        <label for="entrada">Entrada (%)</label>
+        <input id="entrada" type="number" min="0" max="100" step="5" value="50">
+        <div class="hint">paga na assinatura</div>
+      </div>
+      <div class="campo">
+        <label for="prazo">Prazo (dias corridos)</label>
+        <input id="prazo" type="number" min="1" max="365" step="1" value="42">
+        <div class="hint">cronograma formalizado</div>
+      </div>
+      <div class="campo">
+        <label>Regime do cliente</label>
+        <div class="regime" id="regime">
+          <button data-r="B2C" class="ativo">B2C · consumidor</button>
+          <button data-r="B2B">B2B · empresa</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="resumo" id="resumo"></div>
+  </section>
+
+  <!-- Tabela -->
+  <section class="tabela-wrap">
+    <div class="tabela-head">
+      <h2>Desistência dia a dia</h2>
+      <span class="badge" id="badge"></span>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Dia</th>
+            <th>Executado</th>
+            <th>Saldo</th>
+            <th>Multa</th>
+            <th>Fica p/ WS</th>
+            <th>Resultado</th>
+          </tr>
+        </thead>
+        <tbody id="corpo"></tbody>
+      </table>
+    </div>
+    <div class="legenda" id="legenda"></div>
+  </section>
+
+  <footer>
+    web solution<span style="color:var(--roxo)">.</span> · calculadora interna · <span class="gf">os números pressupõem execução linear comprovada — registre as entregas</span>
+  </footer>
+</div>
+
+<script>
+const BRL = n => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const $ = id => document.getElementById(id);
+
+let regime = 'B2C';
+
+$('regime').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  regime = b.dataset.r;
+  [...$('regime').children].forEach(x => x.classList.toggle('ativo', x === b));
+  render();
+});
+['valor','entrada','prazo'].forEach(id => $(id).addEventListener('input', render));
+
+function calcular(){
+  const valor  = Math.max(0, parseFloat($('valor').value)   || 0);
+  const entPct = Math.min(100, Math.max(0, parseFloat($('entrada').value) || 0));
+  const prazo  = Math.max(1, Math.floor(parseFloat($('prazo').value) || 1));
+  const entrada = valor * entPct/100;
+  const vd = valor / prazo;                 // executado por dia
+  const multaPct = regime === 'B2C' ? 0.10 : 0.20;
+  const janela   = regime === 'B2C' ? 7 : 0; // dias de arrependimento (só B2C)
+
+  const linhas = [];
+  let equilibrioDia = null;
+  for (let d=1; d<=prazo; d++){
+    const executado = Math.min(valor, vd*d);
+    const saldo = valor - executado;
+    const naWindow = d <= janela;
+    const multa = naWindow ? 0 : saldo * multaPct;
+    const ficaWS = executado + multa;
+    const diff = ficaWS - entrada;           // >0 cliente deve ; <0 devolvemos
+    if (equilibrioDia === null && ficaWS >= entrada) equilibrioDia = d;
+    linhas.push({ d, executado, saldo, multa, ficaWS, diff, naWindow, ultimo:d===prazo });
+  }
+  return { valor, entrada, entPct, prazo, vd, multaPct, janela, linhas, equilibrioDia };
+}
+
+function render(){
+  const r = calcular();
+
+  // Cards de resumo
+  $('resumo').innerHTML = `
+    <div class="card-r"><div class="rot">Entrada paga</div><div class="val roxo">${BRL(r.entrada)}</div></div>
+    <div class="card-r"><div class="rot">Executado por dia</div><div class="val ciano">${BRL(r.vd)}</div></div>
+    <div class="card-r"><div class="rot">Multa rescisória</div><div class="val">${(r.multaPct*100)}%${r.janela?` · ${r.janela}d sem multa`:''}</div></div>
+    <div class="card-r"><div class="rot">Equilíbrio da entrada</div><div class="val verde">${r.equilibrioDia ? 'dia '+r.equilibrioDia : '—'}</div></div>
+  `;
+
+  // Badge
+  const badge = $('badge');
+  badge.textContent = regime === 'B2C' ? 'B2C · arrependimento 7 dias · multa 10%' : 'B2B · sem arrependimento · multa 20%';
+  badge.className = 'badge ' + (regime === 'B2C' ? 'b2c' : 'b2b');
+
+  // Corpo da tabela
+  $('corpo').innerHTML = r.linhas.map(l => {
+    let cls = '';
+    if (l.naWindow) cls = 'window';
+    if (l.d === r.equilibrioDia) cls = 'equilibrio';
+    if (l.ultimo) cls = 'entrega';
+    let resHtml;
+    if (Math.abs(l.diff) < 0.005)      resHtml = `<span class="res-zero">devolução zero</span>`;
+    else if (l.diff < 0)               resHtml = `<span class="res-devolve">devolvemos ${BRL(-l.diff)}</span>`;
+    else                               resHtml = `<span class="res-deve">cliente deve ${BRL(l.diff)}</span>`;
+    return `<tr class="${cls}">
+      <td>${l.d}º${l.ultimo?' · entrega':''}</td>
+      <td>${BRL(l.executado)}</td>
+      <td>${BRL(l.saldo)}</td>
+      <td>${l.multa? BRL(l.multa) : (l.naWindow?'—':BRL(0))}</td>
+      <td>${BRL(l.ficaWS)}</td>
+      <td>${resHtml}</td>
+    </tr>`;
+  }).join('');
+
+  // Legenda
+  $('legenda').innerHTML = `
+    ${r.janela?`<span><i style="background:rgba(86,0,255,0.5)"></i> Janela de arrependimento (CDC art. 49)</span>`:''}
+    <span><i style="background:rgba(143,255,0,0.6)"></i> Ponto de equilíbrio da entrada</span>
+    <span><i style="background:rgba(255,255,255,0.25)"></i> Entrega final</span>
+    <span style="color:#ffb27a">devolvemos = volta ao cliente</span>
+    <span style="color:#8FFF00">cliente deve = a receber</span>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
